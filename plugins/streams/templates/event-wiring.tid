@@ -1,0 +1,58 @@
+title: $:/plugins/sq/streams/templates/event-wiring
+
+\whitespace trim
+
+<!--
+	Version gate for the $eventcatcher widget API.
+	TW >= 5.4.0 uses $-prefixed attributes ($click, $dblclick, ...).
+	TW <  5.4.0 uses events="..." + actions-<name>=... attributes.
+	Delete the emptyMessage branch once core-version is bumped to >=5.4.0.
+-->
+<$list filter="[<version>compare:version:gteq[5.4.0]]" variable="_sq-streams-tw-ver" emptyMessage="""
+	<$eventcatcher
+		events="click"
+		selector=".stream-node-ctrl-btn"
+		actions-click=<<node-ctrl-btn-actions>>
+		tag="div"
+	>
+		<$eventcatcher
+			events="dblclick swiped-right swiped-left"
+			tag="div"
+			selector=".stream-row"
+			actions-dblclick=<<toggle-row-edit-state>>
+			actions-swiped-right=<<swiped-right-actions>>
+			actions-swiped-left=<<swiped-left-actions>>
+		>
+			<$eventcatcher
+				tag="div"
+				events="contextmenu"
+				selector=".sq-contextmenu-container"
+				actions-contextmenu=<<oncontext-menu-actions>>
+			>
+				{{||$:/plugins/sq/streams/templates/event-wiring-body}}
+			</$eventcatcher>
+		</$eventcatcher>
+	</$eventcatcher>
+""">
+	<$eventcatcher
+		selector=".stream-node-ctrl-btn"
+		$click=<<node-ctrl-btn-actions>>
+		tag="div"
+	>
+		<$eventcatcher
+			tag="div"
+			selector=".stream-row"
+			$dblclick=<<toggle-row-edit-state>>
+			$swiped-right=<<swiped-right-actions>>
+			$swiped-left=<<swiped-left-actions>>
+		>
+			<$eventcatcher
+				tag="div"
+				selector=".sq-contextmenu-container"
+				$contextmenu=<<oncontext-menu-actions>>
+			>
+				{{||$:/plugins/sq/streams/templates/event-wiring-body}}
+			</$eventcatcher>
+		</$eventcatcher>
+	</$eventcatcher>
+</$list>
